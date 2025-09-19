@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Movie CRUD</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2em; background: #f9f9f9; }
+    h1 { color: #333; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 2em; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    th { background: #eee; }
+    form { margin-bottom: 2em; }
+    input, button { padding: 6px; margin: 4px; }
+    button { cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Movies</h1>
+  <table id="moviesTable">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>ISBN</th>
+        <th>Title</th>
+        <th>Director</th>
+        <th>Delete</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <h2>Add Movie</h2>
+  <form id="addMovieForm">
+    <input type="text" id="isbn" placeholder="ISBN" required>
+    <input type="text" id="title" placeholder="Title" required>
+    <input type="text" id="firstname" placeholder="Director Firstname" required>
+    <input type="text" id="lastname" placeholder="Director Lastname" required>
+    <button type="submit">Add</button>
+  </form>
+
+  <script>
+    function fetchMovies() {
+      fetch('/movies')
+        .then(res => res.json())
+        .then(data => {
+          const tbody = document.querySelector('#moviesTable tbody');
+          tbody.innerHTML = '';
+          data.forEach(movie => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>${movie.id}</td>
+              <td>${movie.isbn}</td>
+              <td>${movie.title}</td>
+              <td>${movie.director.firstname} ${movie.director.lastname}</td>
+              <td><button onclick="deleteMovie('${movie.id}')">Delete</button></td>
+            `;
+            tbody.appendChild(tr);
+          });
+        });
+    }
+
+    function deleteMovie(id) {
+      fetch('/movies/' + id, { method: 'DELETE' })
+        .then(() => fetchMovies());
+    }
+
+    document.getElementById('addMovieForm').onsubmit = function(e) {
+      e.preventDefault();
+      const movie = {
+        isbn: document.getElementById('isbn').value,
+        title: document.getElementById('title').value,
+        director: {
+          firstname: document.getElementById('firstname').value,
+          lastname: document.getElementById('lastname').value
+        }
+      };
+      fetch('/movies', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(movie)
+      }).then(() => {
+        fetchMovies();
+        this.reset();
+      });
+    };
+
+    fetchMovies();
+  </script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+# Go build artifacts
+bin/
+obj/
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+
+# Dependency directories
+vendor/
+
+# IDE/editor files
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+
+# Logs and temp files
+*.log
+tmp/
+
+# Docker and Compose
+docker-compose*
+compose.y*ml
+Dockerfile*
+
+# Node modules (if any)
+node_modules/
+
+# Frontend build artifacts (if any)
+dist/
+build/
+
+# Environment files
+.env
+
+# Misc
+README.md
+LICENSE
